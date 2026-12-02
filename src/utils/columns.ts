@@ -7,6 +7,7 @@ export const certificateColumns = {
   importingCountry: { show: true, label: 'Šalis importuotoja' },
   productAmount: { show: true, label: 'Kiekis' },
   date: { show: true, label: 'Data' },
+  submitter: { show: true, label: 'Autorius' },
   status: { show: true, label: 'Statusas' },
 };
 
