@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import FormSelectModal from '../components/FormSelectModal';
 import FullscreenLoader from '../components/FullscreenLoader';
 import StatusTag from '../components/StatusTag';
+import CompactTableContainer from '../components/CompactTableContainer';
 import TableWrapper from '../components/TableWrapper';
 import { Request } from '../types';
 import api from '../utils/api';
@@ -20,12 +21,14 @@ import SelectField from '../renderers/Select';
 
 const showAllForms = import.meta.env.VITE_SHOW_ALL_REQUESTS === 'true';
 
+const FILTERABLE_FORMS = ['goods', 'animals', 'non-animal', 'trade-feed', 'trade-food'];
+
 const Certificates = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const params = useMemo(() => Object.fromEntries([...searchParams]), [searchParams]);
 
   const { page, pageSize } = params;
-  const selectedForm = params.form === 'goods' || params.form === 'animals' ? params.form : '';
+  const selectedForm = FILTERABLE_FORMS.includes(params.form) ? params.form : '';
 
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
@@ -53,6 +56,7 @@ const Certificates = () => {
     kpnCode: params.kpnCode ?? '',
     productName: params.productName ?? '',
     status: params.status ?? '',
+    submitter: params.submitter ?? '',
   });
 
   useEffect(() => {
@@ -64,6 +68,7 @@ const Certificates = () => {
       kpnCode: params.kpnCode ?? '',
       productName: params.productName ?? '',
       status: params.status ?? '',
+      submitter: params.submitter ?? '',
     });
   }, [
     selectedForm,
@@ -73,6 +78,7 @@ const Certificates = () => {
     params.kpnCode,
     params.productName,
     params.status,
+    params.submitter,
   ]);
 
   const sortingFields = {
@@ -86,6 +92,7 @@ const Certificates = () => {
     importingCountry: 'importCountry',
     productAmount: 'importAmount',
     certType: 'id',
+    submitter: 'createdBy',
   };
 
   const applyFilters = () => {
@@ -98,12 +105,16 @@ const Certificates = () => {
     const kpnCode = draft.kpnCode.trim();
     const status = draft.status.trim();
     const productName = draft.productName.trim();
+    const submitter = draft.submitter.trim();
 
     if (form) sp.set('form', form);
     else sp.delete('form');
 
     if (requestId) sp.set('requestId', requestId);
     else sp.delete('requestId');
+
+    if (submitter) sp.set('submitter', submitter);
+    else sp.delete('submitter');
 
     if (form && importer) sp.set('importer', importer);
     else sp.delete('importer');
@@ -134,6 +145,7 @@ const Certificates = () => {
     sp.delete('manufacturerName');
     sp.delete('kpnCode');
     sp.delete('productName');
+    sp.delete('submitter');
     sp.set('page', '1');
 
     setSearchParams(sp);
@@ -146,6 +158,7 @@ const Certificates = () => {
       kpnCode: '',
       productName: '',
       status: '',
+      submitter: '',
     });
   };
 
@@ -156,7 +169,8 @@ const Certificates = () => {
     !!(params.status ?? '').trim() ||
     !!(params.manufacturerName ?? '').trim() ||
     !!(params.kpnCode ?? '').trim() ||
-    !!(params.productName ?? '').trim();
+    !!(params.productName ?? '').trim() ||
+    !!(params.submitter ?? '').trim();
 
   const hasSelectedForm = draft.form === 'goods' || draft.form === 'animals';
   const isGoodsForm = draft.form === 'goods';
@@ -209,6 +223,7 @@ const Certificates = () => {
       productNames: truncatedProductNames || truncatedAnimalNames,
       importingCountry: item?.importingCountry,
       productAmount: filteredProductAmounts || filteredAnimalAmounts,
+      submitter: [item?.createdBy?.firstName, item?.createdBy?.lastName].filter(Boolean).join(' '),
       status: renderStatusTag(item.status),
       certType: certTypeCheck(item?.certType),
     };
@@ -226,6 +241,7 @@ const Certificates = () => {
           kpnCode: params.kpnCode,
           productName: params.productName,
           status: params.status,
+          submitter: params.submitter,
         },
         page,
         pageSize,
@@ -243,6 +259,7 @@ const Certificates = () => {
       params.kpnCode,
       params.status,
       params.productName,
+      params.submitter,
     ],
     enabled: !isFormLoading,
   });
@@ -257,6 +274,9 @@ const Certificates = () => {
   const options = [
     { value: 'goods', label: 'Prekių siunta' },
     { value: 'animals', label: 'Gyvūnų siunta' },
+    { value: 'non-animal', label: 'Negyvūninis maistas arba sveikumo sertifikatas' },
+    { value: 'trade-feed', label: 'Pašarų siunta' },
+    { value: 'trade-food', label: 'Maisto siunta' },
   ];
 
   const statusOptions = [
@@ -299,6 +319,12 @@ const Certificates = () => {
             inputMode="numeric"
             value={draft.requestId}
             onChange={(e) => setDraft((d) => ({ ...d, requestId: e.target.value }))}
+            onKeyDown={onEnterApply}
+          />
+          <SearchInput
+            placeholder="Autorius"
+            value={draft.submitter}
+            onChange={(e) => setDraft((d) => ({ ...d, submitter: e.target.value }))}
             onKeyDown={onEnterApply}
           />
           {hasSelectedForm && (
@@ -366,17 +392,19 @@ const Certificates = () => {
         </Button>
       </TableButtonsRow>
 
-      <Table
-        loading={isTableLoading}
-        notFoundInfo={{ text: 'Nėra sukurtų prašymų', onClick: () => {} }}
-        data={tableData}
-        columns={certificateColumns}
-        onClick={(item: any) => {
-          navigate(slugs.certificateRequest(item.form, item.id));
-        }}
-        onColumnSort={handleSorting}
-        showPageSizeDropdown={true}
-      />
+      <CompactTableContainer>
+        <Table
+          loading={isTableLoading}
+          notFoundInfo={{ text: 'Nėra sukurtų prašymų', onClick: () => {} }}
+          data={tableData}
+          columns={certificateColumns}
+          onClick={(item: any) => {
+            navigate(slugs.certificateRequest(item.form, item.id));
+          }}
+          onColumnSort={handleSorting}
+          showPageSizeDropdown={true}
+        />
+      </CompactTableContainer>
 
       <FormSelectModal
         title="Naujas sertifikato prašymas"

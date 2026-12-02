@@ -114,7 +114,7 @@ export const FormCategorizationLayout = ({
           <InnerRow>
             <Title>{schema?.title}</Title>
           </InnerRow>
-          <InnerRow>
+          <ActionsRow>
             {showDeleteButton && (
               <InnerRow>
                 <Button
@@ -172,7 +172,7 @@ export const FormCategorizationLayout = ({
                 </Button>
               </InnerRow>
             )}
-          </InnerRow>
+          </ActionsRow>
         </Row>
         <InnerContainer>{renderTabButtons()}</InnerContainer>
       </TitleColumn>
@@ -210,6 +210,11 @@ const InnerRow = styled.div`
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
+`;
+
+const ActionsRow = styled(InnerRow)`
+  margin-left: auto;
+  justify-content: flex-end;
 `;
 
 const Title = styled.div`
