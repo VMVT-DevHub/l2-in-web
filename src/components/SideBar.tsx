@@ -114,15 +114,17 @@ const SideBar = ({ className }: ModuleMenuProps) => {
             >
               Prašymai
             </StyledButton>
-            <StyledButton
-              $isCurrent={currentTab == 'sprendimai'}
-              onClick={() => {
-                setCurrentTab('sprendimai');
-                navigate(portalTabs.decisions);
-              }}
-            >
-              {portalTabs.decisionsLabel}
-            </StyledButton>
+            {portalTabs.showDecisions && (
+              <StyledButton
+                $isCurrent={currentTab == 'sprendimai'}
+                onClick={() => {
+                  setCurrentTab('sprendimai');
+                  navigate(portalTabs.decisions);
+                }}
+              >
+                {portalTabs.decisionsLabel}
+              </StyledButton>
+            )}
           </TitleRow>
         </TitleContainer>
 

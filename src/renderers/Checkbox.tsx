@@ -3,6 +3,7 @@ import { ControlProps } from '@jsonforms/core';
 import { JsonFormsStateContext, useJsonForms } from '@jsonforms/react';
 import { useEffect } from 'react';
 import styled from 'styled-components';
+import { useCopyRecipientToDestination } from '../utils/hooks';
 
 export const CheckBoxRenderer = ({
   uischema,
@@ -26,6 +27,11 @@ export const CheckBoxRenderer = ({
   const senderTitleFA =
     sender?.['fa-duomenys']?.['vardas'] + ' ' + sender?.['fa-duomenys']?.['pavarde'];
   const userType = ctx?.core?.data?.['pakrovimo-vieta']?.asmuo?.tipas;
+  const clearRecipientCopy = useCopyRecipientToDestination({
+    enabled: !!(schema as any)['x-sutampa'],
+    checked: data === true,
+    handleChange,
+  });
 
   useEffect(() => {
     if (!isJACopy) return;
@@ -44,7 +50,10 @@ export const CheckBoxRenderer = ({
   return (
     <StyledCheckBox
       value={defaultValue ? defaultValue : data}
-      onChange={(value) => handleChange(path, value)}
+      onChange={(value) => {
+        handleChange(path, value);
+        if (!value) clearRecipientCopy();
+      }}
       label={label}
       error={!!errors}
       disabled={!enabled}

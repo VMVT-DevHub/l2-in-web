@@ -37,6 +37,7 @@ export const portalTabs = {
   requests: isVksPortal ? slugs.animalRequests : slugs.certificates,
   decisions: isVksPortal ? slugs.decisions : slugs.exportDecisions,
   decisionsLabel: isVksPortal ? 'Sprendimai' : 'Sertifikatai',
+  showDecisions: isVksPortal || showAllRequests,
 };
 
 export const routes = [
@@ -56,16 +57,20 @@ export const routes = [
           slug: slugs.certificateRequest(':form', ':requestId'),
           component: <Form formType={'certificate'} copyEnabled={true} />,
         },
-        {
-          title: 'Sertifikatai',
-          slug: slugs.exportDecisions,
-          component: <ExportDecisions />,
-          decisions: true,
-        },
-        {
-          slug: slugs.exportDecision(':decisionId'),
-          component: <ExportDecision />,
-        },
+        ...(showAllRequests
+          ? [
+              {
+                title: 'Sertifikatai',
+                slug: slugs.exportDecisions,
+                component: <ExportDecisions />,
+                decisions: true,
+              },
+              {
+                slug: slugs.exportDecision(':decisionId'),
+                component: <ExportDecision />,
+              },
+            ]
+          : []),
       ]
     : []),
   ...(isVksPortal
