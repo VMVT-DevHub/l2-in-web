@@ -7,6 +7,7 @@ import BackButton from '../components/BackButton';
 import styled from 'styled-components';
 import Group from '../components/Group';
 import GroupParagraph from '../components/GroupParagraph';
+import DecisionDetailsGroups from '../components/DecisionDetailsGroups';
 import { paragraphs } from '../utils/text';
 import { format, formatDate } from 'date-fns';
 import { formatDateAndTime } from '../utils/format';
@@ -132,6 +133,7 @@ const Decisions = () => {
             : '',
         ]}
       />
+      <DecisionDetailsGroups details={data?.sgp} />
       <GroupParagraph
         title={'Administracinio sprendimo teisinis pagrindas'}
         text={

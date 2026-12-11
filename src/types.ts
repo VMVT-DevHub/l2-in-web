@@ -113,6 +113,99 @@ export interface Decisions {
   createdAt?: Date;
   updatedAt?: Date;
   modifUser?: string;
+  sgp?: DecisionSgpDetails | null;
+}
+
+export interface SgpSantrumpa {
+  kodas?: string;
+  rusis?: string | null;
+  pavadinimas?: string;
+}
+
+export interface SgpVeikla {
+  kodas?: string;
+  pavadinimas?: string;
+  kategorija?: string | null;
+  santrumpos?: SgpSantrumpa[];
+}
+
+export interface Pasarai68Produktas {
+  kodas?: string;
+  pavadinimas?: string;
+  gauti_is_gyvunu?: string | null;
+}
+
+export interface Pasarai68Veikla {
+  santrumpa?: string;
+  aprasymas?: string;
+  gamybos_tipas?: string | null;
+  produktai?: Pasarai68Produktas[];
+}
+
+export interface Pasarai79Veikla {
+  veikla?: string;
+  santrumpa?: string;
+  skirti_gyvunai?: string | null;
+  gauti_is_gyvunu?: string | null;
+}
+
+export interface DecisionSgpDetails {
+  sgp?: {
+    kategorija?: string | null;
+    veiklos?: SgpVeikla[];
+  } | null;
+  pasarai68?: Pasarai68Veikla[] | null;
+  pasarai79?: Pasarai79Veikla | Pasarai79Veikla[] | null;
+}
+
+export interface ExportDecisionBatch {
+  'partijos-numeris'?: string | null;
+  'pagaminimo-data'?: string | null;
+  'tinkamumo-naudoti-terminas'?: string | null;
+}
+
+export interface ExportDecisionProduct {
+  'prod-id'?: number;
+  pavadinimas?: string;
+  gamintojas?: string;
+  'gamintojo-adresas'?: string;
+  'kilmes-salis'?: string;
+  'pakuotes-tipas'?: string;
+  'pakuociu-skaicius'?: number;
+  'mase-neto'?: number;
+  partijos?: ExportDecisionBatch[];
+}
+
+export interface ExportDecisionListItem {
+  id: number;
+  no?: string;
+  date?: string;
+  issuePlace?: string;
+  senderName?: string;
+  receiverName?: string;
+  destinationCountry?: string;
+  purpose?: string;
+}
+
+export interface ExportDecision {
+  id: number;
+  certId?: number;
+  no?: string;
+  date?: string;
+  issuePlace?: string;
+  sender?: { name?: string; address?: string; regNo?: string };
+  receiver?: { name?: string; address?: string };
+  destinationCountry?: string;
+  loadingPlace?: string;
+  purpose?: string;
+  products?: ExportDecisionProduct[] | null;
+  storageConditions?: string;
+  transport?: string;
+  transportNo?: string;
+  otherInfo?: string;
+  signer?: { position?: string; name?: string };
+  createdAt?: string;
+  updatedAt?: string;
 }
 export interface FormHistory {
   type: HistoryTypes;

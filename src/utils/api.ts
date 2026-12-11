@@ -1,6 +1,15 @@
 import Axios, { AxiosInstance, AxiosResponse } from 'axios';
 import Cookies from 'universal-cookie';
-import { DecisionAddressResponse, Decisions, DelegatedUsers, Form, Request, User } from '../types';
+import {
+  DecisionAddressResponse,
+  Decisions,
+  DelegatedUsers,
+  ExportDecision,
+  ExportDecisionListItem,
+  Form,
+  Request,
+  User,
+} from '../types';
 import { SortFields } from './constants';
 import { apiBasePath, appHost } from './runtime';
 
@@ -402,6 +411,24 @@ class Api {
     });
   };
 
+  getExportDecisions = async ({
+    page,
+    pageSize,
+  }: Pick<GetAll, 'page' | 'pageSize'>): Promise<GetAllResponse<ExportDecisionListItem>> => {
+    return await this.get({
+      resource: 'decisions/export/all',
+      page,
+      pageSize,
+    });
+  };
+
+  getExportDecision = async (id: string): Promise<ExportDecision> => {
+    return await this.get({
+      resource: 'decisions/export',
+      id,
+    });
+  };
+
   getDecisionRegNo = async (id: string): Promise<DecisionAddressResponse> => {
     return await this.get({
       resource: `decisions/address?id=${id}`,
@@ -473,6 +500,12 @@ class Api {
   ): Promise<string> => {
     return this.get({
       resource: `sharePoint/downloadDecisionUrl/${itemId}?certType=${certType}`,
+    });
+  };
+
+  getSharePointExportCertificateDownloadUrl = async (certNo: string): Promise<string> => {
+    return this.get({
+      resource: `sharePoint/downloadExportCertificateUrl/${encodeURIComponent(certNo)}`,
     });
   };
 

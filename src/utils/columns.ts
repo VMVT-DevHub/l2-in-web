@@ -40,3 +40,12 @@ export const animalDecisionColumns = {
   decider: { show: true, label: 'Pateikė' },
   status: { show: true, label: 'Statusas' },
 };
+
+export const exportDecisionColumns = {
+  no: { show: true, label: 'Sertifikato Nr.' },
+  date: { show: true, label: 'Išdavimo data' },
+  receiverName: { show: true, label: 'Gavėjas' },
+  destinationCountry: { show: true, label: 'Paskirties šalis' },
+  purpose: { show: true, label: 'Paskirtis' },
+  issuePlace: { show: true, label: 'Išdavė' },
+};

@@ -2,6 +2,8 @@ import AnimalRequests from '../Pages/AnimalRequests';
 import AnimalRequestsDecisions from '../Pages/AnimalRequestsDecisions';
 import Certificates from '../Pages/Certificates';
 import Decisions from '../Pages/Decisions';
+import ExportDecision from '../Pages/ExportDecision';
+import ExportDecisions from '../Pages/ExportDecisions';
 import FoodRequests from '../Pages/FoodRequests';
 import Form from '../Pages/Form';
 import JAselection from '../Pages/JAselection';
@@ -14,6 +16,8 @@ export const slugs = {
   certificates: `/sertifikatai`,
   decisions: `/sprendimai`,
   certificateRequest: (form: string, requestId: string) => `/sertifikatai/${form}/${requestId}`,
+  exportDecisions: `/isduoti-sertifikatai`,
+  exportDecision: (decisionId: string) => `/isduoti-sertifikatai/${decisionId}`,
 
   foodRequests: `/maisto-tvarkymas`,
   foodRequest: (form: string, requestId: string) => `/maisto-tvarkymas/${form}/${requestId}`,
@@ -27,6 +31,12 @@ export const slugs = {
   login: '/prisijungimas',
 
   decision: (decisionId: string) => `/sprendimai/${decisionId}`,
+};
+
+export const portalTabs = {
+  requests: isVksPortal ? slugs.animalRequests : slugs.certificates,
+  decisions: isVksPortal ? slugs.decisions : slugs.exportDecisions,
+  decisionsLabel: isVksPortal ? 'Sprendimai' : 'Sertifikatai',
 };
 
 export const routes = [
@@ -45,6 +55,16 @@ export const routes = [
         {
           slug: slugs.certificateRequest(':form', ':requestId'),
           component: <Form formType={'certificate'} copyEnabled={true} />,
+        },
+        {
+          title: 'Sertifikatai',
+          slug: slugs.exportDecisions,
+          component: <ExportDecisions />,
+          decisions: true,
+        },
+        {
+          slug: slugs.exportDecision(':decisionId'),
+          component: <ExportDecision />,
         },
       ]
     : []),
