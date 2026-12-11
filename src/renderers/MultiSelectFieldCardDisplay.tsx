@@ -100,13 +100,20 @@ const MultiSelectFieldCardDisplay = ({
         />
       </FieldWrapper>
       {values.map((item, index) => (
-        <ValueContainer key={item}>
+        <ValueContainer key={item} $disabled={disabled}>
           <HeaderRow>
             <TitleContainer>
               <ItemTitle>{item}</ItemTitle>
               <p>{descriptions && descriptions[item]}</p>
             </TitleContainer>
-            <DeleteButton onClick={() => handleRemove(index, onChange, values)}>
+            <DeleteButton
+              type="button"
+              disabled={disabled}
+              onClick={() => {
+                if (disabled) return;
+                handleRemove(index, onChange, values);
+              }}
+            >
               <StyledIcon name="delete" />
             </DeleteButton>
           </HeaderRow>
@@ -135,6 +142,15 @@ const DeleteButton = styled.button`
   width: 25px;
   height: 25px;
   cursor: pointer;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  &:disabled:hover * {
+    opacity: 1;
+  }
 `;
 
 const StyledIcon = styled(Icon)`
@@ -151,13 +167,19 @@ const StyledIcon = styled(Icon)`
   }
 `;
 
-const ValueContainer = styled.div`
+const ValueContainer = styled.div<{ $disabled?: boolean }>`
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 8px 12px;
   border: 1px solid ${({ theme }) => theme?.colors?.fields?.border};
   border-radius: 4px;
+  ${({ $disabled }) =>
+    $disabled &&
+    `
+    color: #4b5565;
+    background-color: #f4f4f6;
+  `}
 `;
 const HeaderRow = styled.div`
   display: flex;

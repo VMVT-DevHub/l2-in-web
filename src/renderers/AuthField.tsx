@@ -17,9 +17,14 @@ export const CustomAthFieldRenderer = ({
 }: ControlProps) => {
   const { user } = useContext<UserContextType>(UserContext);
   const key = uischema.options?.key;
+  const keys: string[] | undefined = uischema.options?.keys;
   const isHidden = uischema.options?.hidden;
   const isPhoneOrEmail = (schema as any)['x-isPhoneOrEmail'];
-  const value = user?.[key];
+  const joinedValue = keys
+    ?.map((k) => user?.[k])
+    .filter((v) => v != null && String(v).trim() !== '')
+    .join(' ');
+  const value = keys ? joinedValue || undefined : user?.[key];
   const displayValue = typeof data === 'number' ? String(data) : data;
 
   useLayoutEffect(() => {
