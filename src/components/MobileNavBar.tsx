@@ -62,12 +62,14 @@ const MobileNavbar = ({ className }: MobileHeaderInterface) => {
               >
                 Prašymai
               </StyledButton>
-              <StyledButton
-                $isCurrent={currentTab == 'sprendimai'}
-                onClick={() => setCurrentTab('sprendimai')}
-              >
-                {portalTabs.decisionsLabel}
-              </StyledButton>
+              {portalTabs.showDecisions && (
+                <StyledButton
+                  $isCurrent={currentTab == 'sprendimai'}
+                  onClick={() => setCurrentTab('sprendimai')}
+                >
+                  {portalTabs.decisionsLabel}
+                </StyledButton>
+              )}
             </TitleRow>
             <div onClick={() => setShowMenu(false)}>
               <ExitIcon name={IconName.close} />

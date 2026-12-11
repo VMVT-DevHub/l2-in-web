@@ -1,9 +1,10 @@
 import { DatePicker, TimePicker } from '@aplinkosministerija/design-system';
-import { ControlProps, resolveData } from '@jsonforms/core';
+import { ControlProps } from '@jsonforms/core';
 import 'react-datepicker/dist/react-datepicker.css';
 import { formatDate, formatTime } from '../utils/format';
 import styled from 'styled-components';
 import { addMinutes } from 'date-fns';
+import { useRelatedValue } from '../utils/hooks';
 
 export const DateTimeRenderer = ({
   data,
@@ -18,8 +19,8 @@ export const DateTimeRenderer = ({
   const minDate = uischema?.options?.minDate;
   const maxDate = uischema?.options?.maxDate;
 
-  const minDateValue = minDate && resolveData(config?.rootData, minDate);
-  const maxDateValue = maxDate && resolveData(config?.rootData, maxDate);
+  const minDateValue = useRelatedValue(minDate, path, config?.rootData);
+  const maxDateValue = useRelatedValue(maxDate, path, config?.rootData);
 
   const dateLabel = uischema?.options?.labels?.date;
   const timeLabel = uischema?.options?.labels?.time;
