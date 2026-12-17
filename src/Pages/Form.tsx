@@ -3,7 +3,7 @@ import { device } from '@aplinkosministerija/design-system';
 import { createAjv, ValidationMode } from '@jsonforms/core';
 import { materialCells } from '@jsonforms/material-renderers';
 import { JsonForms } from '@jsonforms/react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Ajv, { ErrorObject, KeywordDefinition } from 'ajv';
 import addErrors from 'ajv-errors';
 import addFormats from 'ajv-formats';
@@ -12,12 +12,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import styled from 'styled-components';
 import ConfirmPopup from '../components/ConfirmPopup';
+import FormErrorBoundary from '../components/FormErrorBoundary';
 import FullscreenLoader from '../components/FullscreenLoader';
 import HistoryContainer from '../components/HistoryContainer';
 import { customRenderers } from '../renderers/Index';
 import { ButtonVariants } from '../styles';
 import api from '../utils/api';
 import { StatusTypes } from '../utils/constants';
+import { migrateRequestData, needsSgpOptions } from '../utils/formMigrations';
 import { handleError, handleSuccess, isNew } from '../utils/functions';
 import { localizeErrors } from '../utils/localization';
 import { slugs } from '../utils/routes';
@@ -80,6 +82,8 @@ const VEIKLA_DEPENDENT_FIELDS: Record<string, string[]> = {
     '64',
   ],
 };
+
+const SGP_OPTIONS_RESOURCE = 'options/sgp/all';
 
 const getPathTitle = (uiSchema: any, path: string) => {
   if (!uiSchema || !path) return '';
@@ -187,6 +191,7 @@ const Form = ({ formType, copyEnabled }) => {
   const [validationMode, setValidationMode] = useState<ValidationMode>('ValidateAndHide');
   const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const isNewRequest = isNew(requestId);
 
   const valuesRef = useRef(values);
@@ -201,16 +206,25 @@ const Form = ({ formType, copyEnabled }) => {
     { retry: false, refetchOnWindowFocus: false },
   );
 
-  const { data: request, isFetching: isRequestLoading } = useQuery(
-    ['request', formType, requestId],
-    () => api.getRequest({ id: requestId }),
-    {
-      onError: handleError,
-      onSuccess: (request) => setValues(request.data),
-      enabled: !isNewRequest,
-      refetchOnWindowFocus: false,
+  const { data: request, isFetching: isRequestLoading } = useQuery({
+    queryKey: ['request', formType, requestId],
+    queryFn: async () => {
+      const request = await api.getRequest({ id: requestId });
+      const migrationInput = { formType, form, data: request.data };
+      const sgpOptions = needsSgpOptions(migrationInput)
+        ? await queryClient.fetchQuery({
+            queryKey: [SGP_OPTIONS_RESOURCE],
+            queryFn: () => api.get({ resource: SGP_OPTIONS_RESOURCE }),
+          })
+        : undefined;
+
+      return { ...request, ...migrateRequestData({ ...migrationInput, sgpOptions }) };
     },
-  );
+    onError: handleError,
+    onSuccess: (request) => setValues(request.data),
+    enabled: !isNewRequest,
+    refetchOnWindowFocus: false,
+  });
 
   const createInitialDraft = useMutation(
     () =>
@@ -458,30 +472,42 @@ const Form = ({ formType, copyEnabled }) => {
   return (
     <Container>
       <InnerContainer>
-        <JsonForms
-          schema={formData.schema}
-          uischema={formData.uiSchema}
-          config={{
-            submitForm: handleSubmit,
-            copyForm: copyRequest,
-            showDraftButton,
-            showDeleteButton,
-            showCopyButton,
-            deleteForm: handleDelete,
-            backRoute: backRoutes[formType],
-            rootData: values,
-          }}
-          data={values}
-          renderers={customRenderers}
-          cells={materialCells}
-          onChange={({ data }) => {
-            handleFormChange(data);
-          }}
-          validationMode={validationMode}
-          ajv={formAjv}
-          readonly={!!request && !request?.canEdit}
-          additionalErrors={errors}
-        />
+        {request?.migrated && (
+          <FormVersionNotice>
+            {request.canEdit
+              ? 'Prašymo forma buvo atnaujinta. Anksčiau užpildyti duomenys perkelti į naują formą – prieš pateikdami peržiūrėkite juos ir užpildykite naujus laukus.'
+              : 'Prašymas užpildytas pagal ankstesnę formos versiją, todėl dalis tuomet pateiktos informacijos gali būti nerodoma.'}
+            {request.canEdit &&
+              formType === 'animal' &&
+              ' Ypač atidžiai peržiūrėkite skiltį „Veiklos“ – jos struktūra pasikeitė labiausiai.'}
+          </FormVersionNotice>
+        )}
+        <FormErrorBoundary key={requestId} backRoute={backRoutes[formType]}>
+          <JsonForms
+            schema={formData.schema}
+            uischema={formData.uiSchema}
+            config={{
+              submitForm: handleSubmit,
+              copyForm: copyRequest,
+              showDraftButton,
+              showDeleteButton,
+              showCopyButton,
+              deleteForm: handleDelete,
+              backRoute: backRoutes[formType],
+              rootData: values,
+            }}
+            data={values}
+            renderers={customRenderers}
+            cells={materialCells}
+            onChange={({ data }) => {
+              handleFormChange(data);
+            }}
+            validationMode={validationMode}
+            ajv={formAjv}
+            readonly={!!request && !request?.canEdit}
+            additionalErrors={errors}
+          />
+        </FormErrorBoundary>
       </InnerContainer>
       <HistoryContainer
         isOpen={isOpen}
@@ -515,6 +541,16 @@ const InnerContainer = styled.div`
   margin: 0 auto;
   width: 100%;
   overflow-y: auto;
+`;
+
+const FormVersionNotice = styled.div`
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid ${({ theme }) => theme.colors.yellow};
+  border-radius: 8px;
+  background-color: #fff8e6;
+  font-size: 1.4rem;
+  line-height: 1.4;
 `;
 
 const Container = styled.div`
