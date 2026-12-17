@@ -29,6 +29,7 @@ export const CustomTextRenderer = ({
   const displayValue = isEVRK ? actionToEVRK[animal] : data;
   const regNo = ctx?.core?.data?.veiklaviete?.['registracijos-nr']?.trim() || '';
   const isEditForm = (schema as any)['x-edit'];
+  const shouldTrim = (schema as any)['x-trim'];
 
   const { data: decisionData } = useQuery({
     queryKey: ['decisionAction', regNo, isEditForm],
@@ -50,23 +51,36 @@ export const CustomTextRenderer = ({
     }
   }, [data, displayValue, path, handleChange, isEVRK]);
 
+  const handleBlur = () => {
+    if (!enabled || !shouldTrim || typeof data !== 'string') return;
+
+    const trimmed = data.trim();
+    if (trimmed !== data) handleChange(path, trimmed || undefined);
+  };
+
   if (!visible) return <></>;
 
   return (
-    <StyledTextField
-      value={defaultValue ? defaultValue : displayValue}
-      onChange={(value) => handleChange(path, value || undefined)}
-      label={label}
-      error={formatError(errors)}
-      type={type}
-      name={label}
-      margin={margin}
-      showError={true}
-      disabled={!enabled}
-      placeholder={uischema?.options?.placeholder}
-    />
+    <BlurContainer onBlur={handleBlur}>
+      <StyledTextField
+        value={defaultValue ? defaultValue : displayValue}
+        onChange={(value) => handleChange(path, value || undefined)}
+        label={label}
+        error={formatError(errors)}
+        type={type}
+        name={label}
+        margin={margin}
+        showError={true}
+        disabled={!enabled}
+        placeholder={uischema?.options?.placeholder}
+      />
+    </BlurContainer>
   );
 };
+
+const BlurContainer = styled.div`
+  display: contents;
+`;
 
 const StyledTextField = styled(TextField)<{ margin?: string }>`
   margin: ${({ margin }) => (margin ? `0px ${margin}` : '0px 0')};

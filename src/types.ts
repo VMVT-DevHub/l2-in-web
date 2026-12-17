@@ -239,6 +239,7 @@ export interface Request {
   form: Form;
   tenant: any;
   data: any;
+  migrated?: boolean;
 }
 
 export type DecisionAddressResponse = AddressDetails | CoordDetails;
