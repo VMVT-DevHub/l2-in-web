@@ -1,6 +1,15 @@
 import Axios, { AxiosInstance, AxiosResponse } from 'axios';
 import Cookies from 'universal-cookie';
-import { DecisionAddressResponse, Decisions, DelegatedUsers, Form, Request, User } from '../types';
+import {
+  DecisionAddressResponse,
+  Decisions,
+  DelegatedUsers,
+  ExportDecision,
+  ExportDecisionListItem,
+  Form,
+  Request,
+  User,
+} from '../types';
 import { SortFields } from './constants';
 import { apiBasePath, appHost } from './runtime';
 
@@ -63,15 +72,62 @@ interface AddressSearchItem {
   vietove: string;
   tipas: string;
 }
+interface AdministrativeUnit {
+  id: number;
+  vardas: string;
+  tipas?: string;
+  trump?: string;
+  chc?: number;
+  chm?: number;
+}
+
+interface GyvenamojiVietove {
+  id: number;
+  vardas: string;
+  pavad: string;
+  tipas: string;
+  trump: string;
+  chc: number;
+}
+
+interface Gatve {
+  id: number;
+  vardas: string;
+  tipas: string;
+  trump: string;
+  chc: number;
+}
+
+interface Aob {
+  id: number;
+  vardas: string;
+  chc: number;
+}
+
+interface Apygarda {
+  id: number;
+  vardas: string;
+}
 
 interface AddressAobItem {
-  aob: number;
+  id: number;
   pavad: string;
   vietove: string;
   tipas: string;
-  gyv: {
-    id: number;
-  };
+  nr: string;
+  pat?: string;
+  post: string;
+  dydis: number;
+  regData: string;
+  lks: [number, number];
+  wgs: [number, number];
+  adm: AdministrativeUnit;
+  sav: AdministrativeUnit;
+  gyv: GyvenamojiVietove;
+  gat: Gatve;
+  aob: Aob;
+  apg: Apygarda;
+  type: 'address';
 }
 
 export interface SearchNode {
@@ -355,6 +411,24 @@ class Api {
     });
   };
 
+  getExportDecisions = async ({
+    page,
+    pageSize,
+  }: Pick<GetAll, 'page' | 'pageSize'>): Promise<GetAllResponse<ExportDecisionListItem>> => {
+    return await this.get({
+      resource: 'decisions/export/all',
+      page,
+      pageSize,
+    });
+  };
+
+  getExportDecision = async (id: string): Promise<ExportDecision> => {
+    return await this.get({
+      resource: 'decisions/export',
+      id,
+    });
+  };
+
   getDecisionRegNo = async (id: string): Promise<DecisionAddressResponse> => {
     return await this.get({
       resource: `decisions/address?id=${id}`,
@@ -426,6 +500,12 @@ class Api {
   ): Promise<string> => {
     return this.get({
       resource: `sharePoint/downloadDecisionUrl/${itemId}?certType=${certType}`,
+    });
+  };
+
+  getSharePointExportCertificateDownloadUrl = async (certNo: string): Promise<string> => {
+    return this.get({
+      resource: `sharePoint/downloadExportCertificateUrl/${encodeURIComponent(certNo)}`,
     });
   };
 

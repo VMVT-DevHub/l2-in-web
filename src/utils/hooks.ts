@@ -1,7 +1,8 @@
 import { TableRow } from '@aplinkosministerija/design-system';
-import { JsonSchema, UISchemaElement } from '@jsonforms/core';
+import { JsonSchema, resolveData, UISchemaElement } from '@jsonforms/core';
+import { useJsonForms } from '@jsonforms/react';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import Cookies from 'universal-cookie';
 import { UserContext, UserContextType } from '../components/UserProvider';
 import api from './api';
@@ -140,8 +141,11 @@ export const useSelectData = ({
 }) => {
   const [input, setInputValue] = useState<any>(null);
   const [showSelect, setShowSelect] = useState(false);
-  const [suggestions, setSuggestions] = useState(options);
   const [loading, setLoading] = useState(false);
+  const suggestions = useMemo(
+    () => getFilteredOptions(options, input ?? '', getOptionLabel),
+    [options, input, getOptionLabel],
+  );
 
   const handleBlur = (event: any) => {
     if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -174,8 +178,6 @@ export const useSelectData = ({
     if (canClearValue) {
       onChange(null);
     }
-
-    setSuggestions(options);
   }, [options]);
 
   const handleClick = (option: any) => {
@@ -194,7 +196,6 @@ export const useSelectData = ({
       setShowSelect(true);
     }
     setInputValue(input);
-    setSuggestions(getFilteredOptions(options, input, getOptionLabel));
   };
 
   const handleToggleSelect = () => {
@@ -212,4 +213,50 @@ export const useSelectData = ({
     handleOnChange,
     loading,
   };
+};
+
+const DESTINATION_PATH = 'gavejas.paskirties-vieta';
+
+export const useCopyRecipientToDestination = ({
+  enabled,
+  checked,
+  handleChange,
+}: {
+  enabled: boolean;
+  checked: boolean;
+  handleChange: (path: string, value: any) => void;
+}) => {
+  const recipient = useJsonForms()?.core?.data?.gavejas;
+  const type = recipient?.asmuo?.tipas;
+  const company = recipient?.asmuo?.['imones-pavadinimas'];
+  const name = recipient?.asmuo?.['vardas-pavarde'];
+  const address = recipient?.adresas;
+
+  useEffect(() => {
+    if (!enabled || !checked) return;
+
+    const isFA = type === 'Fizinis asmuo';
+    handleChange(`${DESTINATION_PATH}.asmuo.tipas`, type);
+    handleChange(`${DESTINATION_PATH}.asmuo.imones-pavadinimas`, isFA ? undefined : company);
+    handleChange(`${DESTINATION_PATH}.asmuo.vardas-pavarde`, isFA ? name : undefined);
+    handleChange(`${DESTINATION_PATH}.adresas`, address);
+  }, [enabled, checked, type, company, name, address]);
+
+  return () => {
+    if (!enabled) return;
+
+    handleChange(`${DESTINATION_PATH}.asmuo.imones-pavadinimas`, undefined);
+    handleChange(`${DESTINATION_PATH}.asmuo.vardas-pavarde`, undefined);
+    handleChange(`${DESTINATION_PATH}.adresas`, undefined);
+  };
+};
+
+export const useRelatedValue = (key: string | undefined, path: string, rootData: any) => {
+  const formData = useJsonForms()?.core?.data;
+  if (!key) return;
+
+  const parentPath = path.split('.').slice(0, -1).join('.');
+  const siblingValue = resolveData(formData, parentPath ? `${parentPath}.${key}` : key);
+
+  return siblingValue ?? resolveData(rootData, key);
 };

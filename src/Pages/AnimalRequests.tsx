@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import FormSelectModal from '../components/FormSelectModal';
 import FullscreenLoader from '../components/FullscreenLoader';
 import StatusTag from '../components/StatusTag';
+import CompactTableContainer from '../components/CompactTableContainer';
 import TableWrapper from '../components/TableWrapper';
 import api from '../utils/api';
 import { animalRequestColumns } from '../utils/columns';
@@ -90,17 +91,19 @@ const AnimalRequests = () => {
           {'Naujas prašymas'}
         </Button>
       </TableButtonsRow>
-      <Table
-        loading={isTableLoading}
-        notFoundInfo={{ text: 'Nėra sukurtų prašymų', onClick: () => {} }}
-        data={tableData}
-        columns={animalRequestColumns}
-        onClick={(item: any) => {
-          navigate(slugs.animalRequest(item.form, item.id));
-        }}
-        onColumnSort={handleSorting}
-        showPageSizeDropdown={true}
-      />
+      <CompactTableContainer>
+        <Table
+          loading={isTableLoading}
+          notFoundInfo={{ text: 'Nėra sukurtų prašymų', onClick: () => {} }}
+          data={tableData}
+          columns={animalRequestColumns}
+          onClick={(item: any) => {
+            navigate(slugs.animalRequest(item.form, item.id));
+          }}
+          onColumnSort={handleSorting}
+          showPageSizeDropdown={true}
+        />
+      </CompactTableContainer>
       <FormSelectModal
         title="Naujas valstybinės veterinarinės kontrolės subjekto prašymas"
         onClick={(form) => {

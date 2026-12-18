@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import FormSelectModal from '../components/FormSelectModal';
 import FullscreenLoader from '../components/FullscreenLoader';
 import StatusTag from '../components/StatusTag';
+import CompactTableContainer from '../components/CompactTableContainer';
 import TableWrapper from '../components/TableWrapper';
 import { Request } from '../types';
 import api from '../utils/api';
@@ -18,16 +19,34 @@ import { slugs } from '../utils/routes';
 import { requestStatusLabels } from '../utils/text';
 import SelectField from '../renderers/Select';
 
+const showAllForms = import.meta.env.VITE_SHOW_ALL_REQUESTS === 'true';
+
+const FILTERABLE_FORMS = ['goods', 'animals', 'non-animal', 'trade-feed', 'trade-food'];
+
 const Certificates = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const params = useMemo(() => Object.fromEntries([...searchParams]), [searchParams]);
 
   const { page, pageSize } = params;
-  const selectedForm = params.form === 'goods' || params.form === 'animals' ? params.form : '';
+  const selectedForm = FILTERABLE_FORMS.includes(params.form) ? params.form : '';
 
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
+  const [showSecondaryModal, setShowSecondaryModal] = useState(false);
+  const [isWhichForm, setIsWhichForm] = useState('');
   const [sort, setSort] = useState<string[]>([SortFields.CREATED_AT]);
+  const nonAnimalForms = [
+    {
+      form: 'non-animal_cert',
+      formType: 'certificate',
+      title: 'Negyvūninių maisto produktų sertifikatas',
+    },
+    {
+      form: 'non-animal_health',
+      formType: 'certificate',
+      title: 'Maisto sveikumo sertifikatas',
+    },
+  ];
 
   const [draft, setDraft] = useState({
     form: selectedForm,
@@ -37,6 +56,7 @@ const Certificates = () => {
     kpnCode: params.kpnCode ?? '',
     productName: params.productName ?? '',
     status: params.status ?? '',
+    submitter: params.submitter ?? '',
   });
 
   useEffect(() => {
@@ -48,6 +68,7 @@ const Certificates = () => {
       kpnCode: params.kpnCode ?? '',
       productName: params.productName ?? '',
       status: params.status ?? '',
+      submitter: params.submitter ?? '',
     });
   }, [
     selectedForm,
@@ -57,6 +78,7 @@ const Certificates = () => {
     params.kpnCode,
     params.productName,
     params.status,
+    params.submitter,
   ]);
 
   const sortingFields = {
@@ -70,6 +92,7 @@ const Certificates = () => {
     importingCountry: 'importCountry',
     productAmount: 'importAmount',
     certType: 'id',
+    submitter: 'createdBy',
   };
 
   const applyFilters = () => {
@@ -82,12 +105,16 @@ const Certificates = () => {
     const kpnCode = draft.kpnCode.trim();
     const status = draft.status.trim();
     const productName = draft.productName.trim();
+    const submitter = draft.submitter.trim();
 
     if (form) sp.set('form', form);
     else sp.delete('form');
 
     if (requestId) sp.set('requestId', requestId);
     else sp.delete('requestId');
+
+    if (submitter) sp.set('submitter', submitter);
+    else sp.delete('submitter');
 
     if (form && importer) sp.set('importer', importer);
     else sp.delete('importer');
@@ -118,6 +145,7 @@ const Certificates = () => {
     sp.delete('manufacturerName');
     sp.delete('kpnCode');
     sp.delete('productName');
+    sp.delete('submitter');
     sp.set('page', '1');
 
     setSearchParams(sp);
@@ -130,6 +158,7 @@ const Certificates = () => {
       kpnCode: '',
       productName: '',
       status: '',
+      submitter: '',
     });
   };
 
@@ -140,7 +169,8 @@ const Certificates = () => {
     !!(params.status ?? '').trim() ||
     !!(params.manufacturerName ?? '').trim() ||
     !!(params.kpnCode ?? '').trim() ||
-    !!(params.productName ?? '').trim();
+    !!(params.productName ?? '').trim() ||
+    !!(params.submitter ?? '').trim();
 
   const hasSelectedForm = draft.form === 'goods' || draft.form === 'animals';
   const isGoodsForm = draft.form === 'goods';
@@ -151,13 +181,27 @@ const Certificates = () => {
     if (e.key === 'Enter') applyFilters();
   };
 
-  const { data, isLoading: isFormLoading } = useQuery(
-    ['certificates'],
-    () => api.getCertificateForm(),
-    {
-      onError: handleError,
-      refetchOnWindowFocus: false,
-    },
+  const { data, isLoading: isFormLoading } = useQuery({
+    queryFn: api.getCertificateForm,
+    queryKey: ['certificates'],
+    onError: handleError,
+  });
+
+  const alteredFormData =
+    !isFormLoading &&
+    [
+      ...data.forms.filter((item) => !['trade-feed', 'trade-food'].includes(item.form)),
+      {
+        form: 'trade',
+        formType: 'certificate',
+        title: 'Prašymas išduoti laisvosios prekybos maistu arba pašarais pažymėjimą',
+        description:
+          'Užpildykite ir pateikite prašymą laisvosios prekybos maistu arba pašarais pažymėjimui gauti.',
+      },
+    ].filter((item) => (showAllForms ? item : ['animals', 'goods'].includes(item.form)));
+
+  const tradeForms = data?.forms.filter(
+    (item) => item.form == 'trade-feed' || item.form == 'trade-food',
   );
 
   const renderStatusTag = (status: any) =>
@@ -179,6 +223,7 @@ const Certificates = () => {
       productNames: truncatedProductNames || truncatedAnimalNames,
       importingCountry: item?.importingCountry,
       productAmount: filteredProductAmounts || filteredAnimalAmounts,
+      submitter: [item?.createdBy?.firstName, item?.createdBy?.lastName].filter(Boolean).join(' '),
       status: renderStatusTag(item.status),
       certType: certTypeCheck(item?.certType),
     };
@@ -196,6 +241,7 @@ const Certificates = () => {
           kpnCode: params.kpnCode,
           productName: params.productName,
           status: params.status,
+          submitter: params.submitter,
         },
         page,
         pageSize,
@@ -213,6 +259,7 @@ const Certificates = () => {
       params.kpnCode,
       params.status,
       params.productName,
+      params.submitter,
     ],
     enabled: !isFormLoading,
   });
@@ -227,6 +274,9 @@ const Certificates = () => {
   const options = [
     { value: 'goods', label: 'Prekių siunta' },
     { value: 'animals', label: 'Gyvūnų siunta' },
+    { value: 'non-animal', label: 'Negyvūninis maistas arba sveikumo sertifikatas' },
+    { value: 'trade-feed', label: 'Pašarų siunta' },
+    { value: 'trade-food', label: 'Maisto siunta' },
   ];
 
   const statusOptions = [
@@ -269,6 +319,12 @@ const Certificates = () => {
             inputMode="numeric"
             value={draft.requestId}
             onChange={(e) => setDraft((d) => ({ ...d, requestId: e.target.value }))}
+            onKeyDown={onEnterApply}
+          />
+          <SearchInput
+            placeholder="Autorius"
+            value={draft.submitter}
+            onChange={(e) => setDraft((d) => ({ ...d, submitter: e.target.value }))}
             onKeyDown={onEnterApply}
           />
           {hasSelectedForm && (
@@ -336,26 +392,47 @@ const Certificates = () => {
         </Button>
       </TableButtonsRow>
 
-      <Table
-        loading={isTableLoading}
-        notFoundInfo={{ text: 'Nėra sukurtų prašymų', onClick: () => {} }}
-        data={tableData}
-        columns={certificateColumns}
-        onClick={(item: any) => {
-          navigate(slugs.certificateRequest(item.form, item.id));
-        }}
-        onColumnSort={handleSorting}
-        showPageSizeDropdown={true}
-      />
+      <CompactTableContainer>
+        <Table
+          loading={isTableLoading}
+          notFoundInfo={{ text: 'Nėra sukurtų prašymų', onClick: () => {} }}
+          data={tableData}
+          columns={certificateColumns}
+          onClick={(item: any) => {
+            navigate(slugs.certificateRequest(item.form, item.id));
+          }}
+          onColumnSort={handleSorting}
+          showPageSizeDropdown={true}
+        />
+      </CompactTableContainer>
 
       <FormSelectModal
         title="Naujas sertifikato prašymas"
         onClick={(form) => {
-          navigate(slugs.certificateRequest(form, 'naujas'));
+          if (form == 'trade' || form == 'non-animal') {
+            setShowSecondaryModal(true);
+            setIsWhichForm(form);
+          } else {
+            navigate(slugs.certificateRequest(form, 'naujas'));
+          }
         }}
         onClose={() => setShowModal(false)}
         isVisible={showModal}
-        forms={data?.forms || []}
+        forms={alteredFormData || []}
+      />
+
+      <FormSelectModal
+        title="Pažymėkite, kurio dokumento išdavimo pageidaujate"
+        onClick={(form) => {
+          const formTitle = form.split('_')[0];
+          const formSubtype = form.split('_')[1];
+          navigate(slugs.certificateRequest(formTitle, 'naujas'), {
+            state: { formSubtype: formSubtype },
+          });
+        }}
+        onClose={() => setShowSecondaryModal(false)}
+        isVisible={showSecondaryModal}
+        forms={isWhichForm == 'trade' ? tradeForms : nonAnimalForms || []}
       />
     </TableWrapper>
   );

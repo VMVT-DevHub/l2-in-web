@@ -6,6 +6,7 @@ import { useContext, useEffect, useMemo } from 'react';
 import { UserContext, UserContextType } from '../components/UserProvider';
 import { JsonFormsStateContext, useJsonForms } from '@jsonforms/react';
 import { useQuery } from '@tanstack/react-query';
+import { formatError } from '../utils/functions';
 
 export interface AddressValue {
   gyvId?: number;
@@ -54,11 +55,11 @@ export const AddressSelect = (props: ControlProps) => {
   const ctx: JsonFormsStateContext = useJsonForms();
   const { path, enabled, handleChange, data, errors } = props;
   const current = normalizeAddressValue(data);
-  const cleanError =
-    (typeof errors === 'string' && errors.length > 1 && errors.split('\n')[1]) || undefined;
+  const cleanError = formatError(errors);
   const hasAOB = !!user?.aob;
   const addressError = current?.gyvId && !current?.adrId ? 'Adresas yra privalomas.' : cleanError;
-  const isUsingAOB = hasAOB && user.aob && current?.adrId == null;
+  const isAutofill = (props?.schema as any)['x-autoFill'] ?? true;
+  const isUsingAOB = isAutofill && hasAOB && user.aob && current?.adrId == null;
   const regNo = ctx?.core?.data?.veiklaviete?.['registracijos-nr']?.trim() || '';
   const isEditForm = (props?.schema as any)['x-edit'];
   const activeUserCode = user?.activeOrgCode || user?.ak || '';
@@ -74,6 +75,17 @@ export const AddressSelect = (props: ControlProps) => {
     queryFn: () => api.getAdrFromAob(user?.aob || ''),
     enabled: !!isUsingAOB,
   });
+
+  useEffect(() => {
+    if (isAutofill && aobData) {
+      handleChange(path, {
+        gyvId: aobData?.gyv.id,
+        gyvName: aobData?.vietove,
+        adrId: aobData?.gat.id,
+        adrName: aobData?.pavad,
+      });
+    }
+  }, [aobData, isAutofill]);
 
   useEffect(() => {
     if (!isEditForm || !decisionData) return;
@@ -168,7 +180,7 @@ export const AddressSelect = (props: ControlProps) => {
         name="gyvenviete"
         label="Gyvenvietė *"
         error={cleanError}
-        placeholder={isUsingAOB ? aobData?.vietove : 'Pradėkite vesti'}
+        placeholder={'Pradėkite vesti'}
         disabled={!enabled}
         value={current?.gyvId ? { id: current.gyvId, name: current.gyvName ?? '' } : undefined}
         getOptionLabel={(o: Option) => o.name}
@@ -193,7 +205,7 @@ export const AddressSelect = (props: ControlProps) => {
         label="Adresas *"
         error={addressError}
         disabled={!enabled || !current?.gyvId}
-        placeholder={isUsingAOB ? aobData?.pavad : ''}
+        placeholder={''}
         value={current?.adrId ? { id: current.adrId, name: current.adrName ?? '' } : undefined}
         getOptionLabel={(o: Option) => o.name}
         optionsKey="items"

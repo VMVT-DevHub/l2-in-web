@@ -21,7 +21,15 @@ export const FormCategorizationLayout = ({
 
   const {
     core,
-    config: { submitForm, copyForm, showDraftButton, showDeleteButton, showCopyButton, deleteForm, backRoute },
+    config: {
+      submitForm,
+      copyForm,
+      showDraftButton,
+      showDeleteButton,
+      showCopyButton,
+      deleteForm,
+      backRoute,
+    },
   }: JsonFormsStateContext = useJsonForms();
 
   const handleSubmitDraft = useMutation(() => submitForm({ isDraft: true }), {
@@ -68,7 +76,10 @@ export const FormCategorizationLayout = ({
     ));
 
   const disabledLoading =
-    handleSubmit.isLoading || handleSubmitDraft.isLoading || handleDelete.isLoading || copyForm.isLoading;
+    handleSubmit.isLoading ||
+    handleSubmitDraft.isLoading ||
+    handleDelete.isLoading ||
+    copyForm.isLoading;
 
   const renderNavigationButtons = () => (
     <ButtonRow>
@@ -103,7 +114,7 @@ export const FormCategorizationLayout = ({
           <InnerRow>
             <Title>{schema?.title}</Title>
           </InnerRow>
-          <InnerRow>
+          <ActionsRow>
             {showDeleteButton && (
               <InnerRow>
                 <Button
@@ -139,7 +150,7 @@ export const FormCategorizationLayout = ({
                 </Button>
               </InnerRow>
             )}
-            {showCopyButton && (
+            {/* {showCopyButton && (
                 <InnerRow>
                   <Button
                       loading={copyForm.isLoading}
@@ -149,7 +160,7 @@ export const FormCategorizationLayout = ({
                     Kopijuoti prašymą
                   </Button>
                 </InnerRow>
-            )}
+            )} */}
             {enabled && (
               <InnerRow>
                 <Button
@@ -161,7 +172,7 @@ export const FormCategorizationLayout = ({
                 </Button>
               </InnerRow>
             )}
-          </InnerRow>
+          </ActionsRow>
         </Row>
         <InnerContainer>{renderTabButtons()}</InnerContainer>
       </TitleColumn>
@@ -199,6 +210,11 @@ const InnerRow = styled.div`
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
+`;
+
+const ActionsRow = styled(InnerRow)`
+  margin-left: auto;
+  justify-content: flex-end;
 `;
 
 const Title = styled.div`

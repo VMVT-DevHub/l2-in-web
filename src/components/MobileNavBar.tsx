@@ -1,12 +1,11 @@
 import { useContext, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
-import { routes } from '../utils/routes';
+import { portalTabs, routes } from '../utils/routes';
 import Avatar from './Avatar';
 import Icon, { IconName } from './Icons';
 import Logo from './Logo';
 import { UserContext, UserContextType } from './UserProvider';
-import { isVksPortal } from '../utils/runtime';
 
 interface MobileHeaderInterface {
   className?: string;
@@ -19,7 +18,9 @@ const MobileNavbar = ({ className }: MobileHeaderInterface) => {
   const navigate = useNavigate();
   const currentLocation = useLocation();
   const { user, logout } = useContext<UserContextType>(UserContext);
-  const [currentTab, setCurrentTab] = useState('prasymai');
+  const [currentTab, setCurrentTab] = useState(
+    currentLocation.pathname.startsWith(portalTabs.decisions) ? 'sprendimai' : 'prasymai',
+  );
 
   const handleNavigate = (slug: string) => {
     navigate(slug);
@@ -32,7 +33,7 @@ const MobileNavbar = ({ className }: MobileHeaderInterface) => {
       .map((route, index) => {
         if (index == 1 && !showDecisionButton) return <></>;
 
-        const isActive = currentLocation.pathname.includes(route.slug);
+        const isActive = currentLocation.pathname.startsWith(route.slug);
         return (
           <StyledTabLink to={route.slug} key={`${index}-route`}>
             <Tab isActive={isActive}>{route.title}</Tab>
@@ -61,12 +62,12 @@ const MobileNavbar = ({ className }: MobileHeaderInterface) => {
               >
                 Prašymai
               </StyledButton>
-              {isVksPortal && (
+              {portalTabs.showDecisions && (
                 <StyledButton
                   $isCurrent={currentTab == 'sprendimai'}
                   onClick={() => setCurrentTab('sprendimai')}
                 >
-                  Sprendimai
+                  {portalTabs.decisionsLabel}
                 </StyledButton>
               )}
             </TitleRow>

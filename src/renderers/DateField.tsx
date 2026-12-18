@@ -1,8 +1,9 @@
 import { DatePicker } from '@aplinkosministerija/design-system';
-import { ControlProps, resolveData } from '@jsonforms/core';
+import { ControlProps } from '@jsonforms/core';
 import 'react-datepicker/dist/react-datepicker.css';
 import { formatDate } from '../utils/format';
 import { formatError } from '../utils/functions';
+import { useRelatedValue } from '../utils/hooks';
 
 export const DateRenderer = ({
   data,
@@ -25,8 +26,8 @@ export const DateRenderer = ({
   yearFromToday.setFullYear(yearFromToday.getFullYear() + 1);
   yearFromToday.setDate(yearFromToday.getDate() - 1);
 
-  const minDateValue = minDate && resolveData(config?.rootData, minDate);
-  const maxDateValue = maxDate && resolveData(config?.rootData, maxDate);
+  const minDateValue = useRelatedValue(minDate, path, config?.rootData);
+  const maxDateValue = useRelatedValue(maxDate, path, config?.rootData);
   return (
     <DatePicker
       value={data ? new Date(data) : undefined}

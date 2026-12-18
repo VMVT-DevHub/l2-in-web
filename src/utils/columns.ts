@@ -7,6 +7,7 @@ export const certificateColumns = {
   importingCountry: { show: true, label: 'Šalis importuotoja' },
   productAmount: { show: true, label: 'Kiekis' },
   date: { show: true, label: 'Data' },
+  submitter: { show: true, label: 'Autorius' },
   status: { show: true, label: 'Statusas' },
 };
 
@@ -38,4 +39,13 @@ export const animalDecisionColumns = {
   date: { show: true, label: 'Suteikimo data' },
   decider: { show: true, label: 'Pateikė' },
   status: { show: true, label: 'Statusas' },
+};
+
+export const exportDecisionColumns = {
+  no: { show: true, label: 'Sertifikato Nr.' },
+  date: { show: true, label: 'Išdavimo data' },
+  receiverName: { show: true, label: 'Gavėjas' },
+  destinationCountry: { show: true, label: 'Paskirties šalis' },
+  purpose: { show: true, label: 'Paskirtis' },
+  issuePlace: { show: true, label: 'Išdavė' },
 };

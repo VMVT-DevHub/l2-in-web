@@ -1,12 +1,11 @@
 import { useContext, useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
-import { routes, slugs } from '../utils/routes';
+import { portalTabs, routes, slugs } from '../utils/routes';
 import Avatar from './Avatar';
 import Icon, { IconName } from './Icons';
 import Logo from './Logo';
 import { UserContext, UserContextType } from './UserProvider';
-import { isVksPortal } from '../utils/runtime';
 
 interface ModuleMenuProps {
   className?: string;
@@ -17,7 +16,9 @@ const SideBar = ({ className }: ModuleMenuProps) => {
   const currentLocation = useLocation();
   const hasProfiles = false;
   const [chosenJAName, setChosenJAName] = useState('');
-  const [currentTab, setCurrentTab] = useState('prasymai');
+  const [currentTab, setCurrentTab] = useState(
+    currentLocation.pathname.startsWith(portalTabs.decisions) ? 'sprendimai' : 'prasymai',
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -86,7 +87,7 @@ const SideBar = ({ className }: ModuleMenuProps) => {
     return (routes || [])
       .filter((route) => (currentTab == 'prasymai' ? route.sidebar : route.decisions))
       .map((route, index) => {
-        const isActive = currentLocation.pathname.includes(route.slug);
+        const isActive = currentLocation.pathname.startsWith(route.slug);
         return (
           <StyledTabLink to={route.slug} key={`${index}-route`}>
             <Tab isActive={isActive}>{route.title}</Tab>
@@ -108,20 +109,20 @@ const SideBar = ({ className }: ModuleMenuProps) => {
               $isCurrent={currentTab == 'prasymai'}
               onClick={() => {
                 setCurrentTab('prasymai');
-                navigate('/veterinarines-kontroles-subjektai');
+                navigate(portalTabs.requests);
               }}
             >
               Prašymai
             </StyledButton>
-            {isVksPortal && (
+            {portalTabs.showDecisions && (
               <StyledButton
                 $isCurrent={currentTab == 'sprendimai'}
                 onClick={() => {
                   setCurrentTab('sprendimai');
-                  navigate('/sprendimai');
+                  navigate(portalTabs.decisions);
                 }}
               >
-                Sprendimai
+                {portalTabs.decisionsLabel}
               </StyledButton>
             )}
           </TitleRow>

@@ -47,6 +47,11 @@ const Container = styled.div`
   top: 0;
   z-index: 54;
   width: 100%;
+  pointer-events: none;
+
+  & > * {
+    pointer-events: auto;
+  }
 `;
 
 const TextContainer = styled.p`

@@ -13,6 +13,7 @@ import Ajv from 'ajv';
 const ajv = new Ajv({ allErrors: true, useDefaults: true, strict: false });
 const formAjv = createAjv({ useDefaults: true, coerceTypes: 'array' });
 addErrors(ajv, { keepErrors: true });
+addErrors(formAjv, { keepErrors: true });
 
 export const ModalArrayLayout = ({
   uischema,
@@ -43,7 +44,7 @@ export const ModalArrayLayout = ({
   if (!visible) return <></>;
 
   const cardInfo = uischema?.options?.card;
-  const { detail, addLabel } = uischema.options || {};
+  const { detail, addLabel, modalWidth = '750px' } = uischema.options || {};
 
   const isCategorization = detail?.type === 'Categorization';
 
@@ -184,7 +185,7 @@ export const ModalArrayLayout = ({
       ) : null}
 
       <Modal visible={showModal}>
-        <PopupContainer width="750px">
+        <PopupContainer width={modalWidth}>
           <PopupTopRow>
             <PopupTitle>{addLabel}</PopupTitle>
             <PopupCloseWrapper onClick={() => setShowModal(false)}>
@@ -275,7 +276,7 @@ const PopupContainer = styled.div<{ width?: string }>`
   min-width: 440px;
   width: ${({ width }) => width};
   padding: 20px;
-  max-width: 800px;
+  max-width: 95vw;
 
   background-color: white;
   flex-basis: auto;
