@@ -480,6 +480,8 @@ const Form = ({ formType, copyEnabled }) => {
             {request.canEdit &&
               formType === 'animal' &&
               ' Ypač atidžiai peržiūrėkite skiltį „Veiklos“ – jos struktūra pasikeitė labiausiai.'}
+            {showCopyButton &&
+              ' Kopijuojant šį prašymą, dalis duomenų kopijoje gali būti netikslūs arba jų gali trūkti – prieš pateikdami kopiją peržiūrėkite visus duomenis ir užpildykite naujus laukus.'}
           </FormVersionNotice>
         )}
         <FormErrorBoundary key={requestId} backRoute={backRoutes[formType]}>

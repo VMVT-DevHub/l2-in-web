@@ -225,19 +225,19 @@ const migrateProductBatches: Migration = (data) => {
   return migrated;
 };
 
-const migratePaymentDocument: Migration = (data) => {
+const migrateFeeConfirmation: Migration = (data) => {
   const documents = data?.dokumentai;
-  if (!isObject(documents) || !('apmokejimas' in documents)) return false;
+  if (!isObject(documents) || !('patvirtinu-rinkliava' in documents)) return false;
 
-  delete documents.apmokejimas;
+  delete documents['patvirtinu-rinkliava'];
 
   return true;
 };
 
 const migrations: Record<string, Migration[]> = {
   'animal/create': [migrateWorkplaceName, migratePremises, migrateSgpDetails, migrateFeedDetails],
-  'certificate/goods': [migrateProductBatches, migratePaymentDocument],
-  'certificate/animals': [migratePaymentDocument],
+  'certificate/goods': [migrateProductBatches, migrateFeeConfirmation],
+  'certificate/animals': [migrateFeeConfirmation],
 };
 
 const getMigrations = ({ formType, form }: Pick<MigrationInput, 'formType' | 'form'>) =>

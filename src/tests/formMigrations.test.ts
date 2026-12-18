@@ -128,7 +128,11 @@ describe('migrateRequestData', () => {
           },
           { pavadinimas: 'Sviestas' },
         ],
-        dokumentai: { apmokejimas: [{ name: 'pavedimas.pdf' }], sutikimas: true },
+        dokumentai: {
+          apmokejimas: { url: 'https://example.com/pavedimas.pdf', name: 'pavedimas.pdf' },
+          'patvirtinu-rinkliava': { 'sumoketa-rinkliava': true, 'mokejimo-nr': '123' },
+          sutikimas: true,
+        },
       },
     });
 
@@ -140,18 +144,34 @@ describe('migrateRequestData', () => {
       },
       { pavadinimas: 'Sviestas' },
     ]);
-    expect(data.dokumentai).toEqual({ sutikimas: true });
+    expect(data.dokumentai).toEqual({
+      apmokejimas: { url: 'https://example.com/pavedimas.pdf', name: 'pavedimas.pdf' },
+      sutikimas: true,
+    });
   });
 
-  it('removes the legacy payment document from animal certificates', () => {
+  it('removes the fee confirmation from animal certificates', () => {
     const { data, migrated } = migrateRequestData({
       formType: 'certificate',
       form: 'animals',
-      data: { dokumentai: { apmokejimas: [{ name: 'pavedimas.pdf' }] } },
+      data: {
+        dokumentai: {
+          'patvirtinu-rinkliava': { 'sumoketa-rinkliava': true, 'mokejimo-nr': '123' },
+        },
+      },
     });
 
     expect(migrated).toBe(true);
     expect(data.dokumentai).toEqual({});
+  });
+
+  it('keeps the payment document on animal certificates', () => {
+    const current = {
+      dokumentai: { apmokejimas: { url: 'https://example.com/pavedimas.pdf' } },
+    };
+    const result = migrateRequestData({ formType: 'certificate', form: 'animals', data: current });
+
+    expect(result).toEqual({ data: current, migrated: false });
   });
 
   it('upgrades legacy premises data', () => {
