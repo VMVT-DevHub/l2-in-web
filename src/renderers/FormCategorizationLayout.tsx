@@ -150,17 +150,17 @@ export const FormCategorizationLayout = ({
                 </Button>
               </InnerRow>
             )}
-            {/* {showCopyButton && (
-                <InnerRow>
-                  <Button
-                      loading={copyForm.isLoading}
-                      disabled={disabledLoading}
-                      onClick={() => copyForm.mutateAsync()}
-                  >
-                    Kopijuoti prašymą
-                  </Button>
-                </InnerRow>
-            )} */}
+            {showCopyButton && (
+              <InnerRow>
+                <Button
+                  loading={copyForm.isLoading}
+                  disabled={disabledLoading}
+                  onClick={() => copyForm.mutateAsync()}
+                >
+                  Kopijuoti prašymą
+                </Button>
+              </InnerRow>
+            )}
             {enabled && (
               <InnerRow>
                 <Button
